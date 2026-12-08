@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smetapro — ИИ-сметы для строительства</title>
+<meta name="description" content="Smetapro читает чертежи, ведомости и ТЗ и сам составляет точную строительную смету за минуты.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ink:#0F1E33;
+  --paper:#F2F4F7;
+  --blue:#1D4ED8;
+  --blue-soft:#3B82F6;
+  --orange:#F97316;
+  --line:rgba(15,30,51,.14);
+  --grid:rgba(29,78,216,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Manrope',sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* ===== header ===== */
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(242,244,247,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.logo-mark{width:28px;height:28px;background:var(--blue);border-radius:6px;display:grid;place-items:center;color:#fff;font-size:14px;font-family:'JetBrains Mono',monospace}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.nav-links a:hover{color:var(--blue)}
+.btn{
+  display:inline-block;background:var(--blue);color:#fff;text-decoration:none;
+  font-weight:700;font-size:15px;padding:12px 22px;border-radius:8px;border:none;cursor:pointer;
+  transition:background .15s;
+}
+.btn:hover{background:var(--ink)}
+.btn-orange{background:var(--orange)}
+.btn-orange:hover{background:#c2410c}
+@media(max-width:760px){.nav-links{display:none}}
+
+/* ===== hero ===== */
+.hero{
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(180deg,#F7F9FC,#EDF1F7);
+  background-size:32px 32px,32px 32px,100% 100%;
+  border-bottom:1px solid var(--line);
+  padding:72px 0 88px;
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--blue);
+  border:1px solid var(--blue-soft);border-radius:999px;padding:6px 14px;margin-bottom:24px;
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+h1{
+  font-family:'Unbounded',sans-serif;font-weight:800;
+  font-size:clamp(30px,4.6vw,52px);line-height:1.12;letter-spacing:-.01em;margin-bottom:20px;
+}
+h1 em{font-style:normal;color:var(--blue)}
+.hero p.lead{font-size:18px;color:#3A4A61;max-width:52ch;margin-bottom:32px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero-note{margin-top:16px;font-size:13px;color:#64748B}
+
+/* estimate card — signature */
+.estimate{
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 24px 48px -24px rgba(15,30,51,.25);
+  overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:13px;
+}
+.est-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px dashed var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#64748B}
+.est-head .stamp{color:var(--orange);border:1.5px solid var(--orange);border-radius:4px;padding:2px 8px;font-weight:600;transform:rotate(-3deg)}
+table{width:100%;border-collapse:collapse}
+td{padding:11px 18px;border-bottom:1px solid var(--line)}
+td.num{text-align:right;font-weight:600}
+tr.fill td{color:var(--blue);font-weight:600}
+tr.fill .bar{display:inline-block;height:8px;border-radius:4px;background:var(--blue-soft);margin-right:8px;vertical-align:middle}
+.est-total{display:flex;justify-content:space-between;padding:16px 18px;background:#0F1E33;color:#fff;font-weight:600;font-size:14px}
+.est-total b{color:#7DD3FC}
+.est-foot{padding:12px 18px;font-size:11px;color:#94A3B8;display:flex;justify-content:space-between}
+
+/* ===== sections ===== */
+section{padding:80px 0}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+h2{font-family:'Unbounded',sans-serif;font-weight:600;font-size:clamp(24px,3.4vw,36px);line-height:1.2;margin-bottom:18px}
+.sec-lead{color:#3A4A61;max-width:60ch;margin-bottom:44px}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.step{
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;position:relative;
+}
+.step::before{
+  content:attr(data-n);
+  font-family:'Unbounded',sans-serif;font-weight:800;font-size:40px;
+  color:transparent;-webkit-text-stroke:1.5px var(--blue-soft);
+  display:block;margin-bottom:14px;
+}
+.step h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.step p{font-size:15px;color:#3A4A61}
+
+.dark{background:var(--ink);color:#E2E8F0}
+.dark h2{color:#fff}
+.dark .sec-lead{color:#94A3B8}
+.dark .sec-label{color:#FDBA74}
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+@media(max-width:760px){.feats{grid-template-columns:1fr}}
+.feat{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:24px;background:rgba(255,255,255,.03)}
+.feat h3{font-size:17px;font-weight:800;margin-bottom:6px;color:#fff}
+.feat p{font-size:14.5px;color:#94A3B8}
+.feat .ico{font-size:22px;margin-bottom:12px;display:block}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+@media(max-width:820px){.plans{grid-template-columns:1fr}}
+.plan{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--blue);box-shadow:0 16px 40px -20px rgba(29,78,216,.4)}
+.plan .tag{align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 10px;border-radius:4px;margin-bottom:14px}
+.plan h3{font-weight:800;font-size:20px}
+.price{font-family:'Unbounded',sans-serif;font-weight:800;font-size:30px;margin:10px 0 4px}
+.price small{font-family:'Manrope',sans-serif;font-weight:500;font-size:13px;color:#64748B}
+.plan ul{list-style:none;margin:18px 0 26px;flex:1}
+.plan li{font-size:14.5px;padding:7px 0;border-bottom:1px dashed var(--line);color:#3A4A61}
+.plan li::before{content:"— ";color:var(--orange);font-weight:800}
+
+/* cta */
+.cta{
+  background:linear-gradient(135deg,var(--blue),#0F1E33);
+  color:#fff;border-radius:16px;padding:56px 40px;text-align:center;
+}
+.cta h2{color:#fff}
+.cta p{color:#C7D2FE;max-width:46ch;margin:0 auto 28px}
+.cta .btn{background:#fff;color:var(--ink)}
+.cta .btn:hover{background:var(--orange);color:#fff}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:#64748B}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* motion */
+@keyframes grow{from{width:0}}
+.bar{animation:grow 1.2s .4s ease-out backwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-copy>*{animation:rise .6s ease-out backwards}
+.hero-copy>*:nth-child(2){animation-delay:.1s}
+.hero-copy>*:nth-child(3){animation-delay:.2s}
+.hero-copy>*:nth-child(4){animation-delay:.3s}
+.estimate{animation:rise .7s .35s ease-out backwards}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/"><span class="logo-mark">См</span>Smetapro</a>
+    <ul class="nav-links">
+      <li><a href="#how">Как работает</a></li>
+      <li><a href="#features">Возможности</a></li>
+      <li><a href="#pricing">Тарифы</a></li>
+    </ul>
+    <a class="btn" href="#cta">Попробовать</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>ИИ-сметы · Москва</span>
+        <h1>Смета за минуты, а не <em>за неделю</em></h1>
+        <p class="lead">Smetapro читает ваши чертежи, ведомости и ТЗ и сам составляет точную строительную смету. Загрузите документы — получите готовый расчёт с расценками.</p>
+        <div class="hero-cta">
+          <a class="btn btn-orange" href="#cta">Загрузить документы</a>
+          <a class="btn" href="#how" style="background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Как это работает</a>
+        </div>
+        <p class="hero-note">Первые 3 сметы — бесплатно, без карты</p>
+      </div>
+
+      <div class="estimate" role="img" aria-label="Пример сметы, составленной Smetapro">
+        <div class="est-head"><span>Смета № 2026-114</span><span class="stamp">Проверено ИИ</span></div>
+        <table>
+          <tr><td>Кладка стен, кирпич 1.5</td><td class="num">2 480 м²</td></tr>
+          <tr class="fill"><td><span class="bar" style="width:64px"></span>Утепление фасада</td><td class="num">1 120 м²</td></tr>
+          <tr><td>Монолитный каркас</td><td class="num">860 м³</td></tr>
+          <tr class="fill"><td><span class="bar" style="width:40px"></span>Кровля, мягкая черепица</td><td class="num">540 м²</td></tr>
+          <tr><td>Чистовая отделка</td><td class="num">3 200 м²</td></tr>
+        </table>
+        <div class="est-total"><span>ИТОГО</span><b>18 412 640 ₽</b></div>
+        <div class="est-foot"><span>ФЕР · ТСН-2001 · ТЕР</span><span>готово · 4 мин</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <p class="sec-label">01 · Процесс</p>
+      <h2>Три шага до готовой сметы</h2>
+      <p class="sec-lead">Никаких таблиц вручную и звонков сметчикам. Сервис работает полностью сам — вы только загружаете и скачиваете.</p>
+      <div class="steps">
+        <div class="step" data-n="01">
+          <h3>Загрузите документы</h3>
+          <p>PDF, DWG, Excel, фото ведомостей — Smetapro понимает рабочие форматы стройки и достаёт объёмы работ сам.</p>
+        </div>
+        <div class="step" data-n="02">
+          <h3>ИИ считает и проверяет</h3>
+          <p>Модель раскладывает работы по расценкам ФЕР и ТСН, считает материалы, проверяет расхождения с проектом.</p>
+        </div>
+        <div class="step" data-n="03">
+          <h3>Скачайте смету</h3>
+          <p>Готовый документ в Excel или PDF за несколько минут. Правки вносятся в один клик — пересчёт мгновенный.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="dark">
+    <div class="wrap">
+      <p class="sec-label">02 · Возможности</p>
+      <h2>Что умеет Smetapro</h2>
+      <p class="sec-lead">Сервис создан для подрядчиков, застройщиков и сметных отделов, которым нужны быстрые и обоснованные расчёты.</p>
+      <div class="feats">
+        <div class="feat"><span class="ico">📐</span><h3>Объёмы из чертежей</h3><p>Распознаёт планы и ведомости, извлекает объёмы работ без ручного пересчёта.</p></div>
+        <div class="feat"><span class="ico">🏛️</span><h3>Расценки ФЕР и ТСН</h3><p>Актуальные нормативные базы с учётом индексов по регионам.</p></div>
+        <div class="feat"><span class="ico">✅</span><h3>Проверка расхождений</h3><p>Сравнивает смету с проектом и помечает спорные позиции для ревизии.</p></div>
+        <div class="feat"><span class="ico">⚡</span><h3>Мгновенный пересчёт</h3><p>Изменили объём или материал — вся смета обновляется за секунды.</p></div>
+        <div class="feat"><span class="ico">📤</span><h3>Экспорт в Excel и PDF</h3><p>Документы в привычном виде — для заказчика, банка или экспертизы.</p></div>
+        <div class="feat"><span class="ico">☁️</span><h3>Работает в браузере</h3><p>Ничего устанавливать не нужно. Сметы хранятся у вас в кабинете.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <p class="sec-label">03 · Тарифы</p>
+      <h2>Прозрачные цены</h2>
+      <p class="sec-lead">Платите за сметы, а не за рабочие места. Отменить или сменить тариф можно в любой момент.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Старт</h3>
+          <div class="price">0 ₽ <small>/ навсегда</small></div>
+          <ul>
+            <li>3 сметы в месяц</li>
+            <li>Экспорт в PDF</li>
+            <li>База ФЕР</li>
+          </ul>
+          <a class="btn" href="#cta" style="background:transparent;color:var(--ink);border:1.5px solid var(--ink);text-align:center">Начать бесплатно</a>
+        </div>
+        <div class="plan hot">
+          <span class="tag">Популярный</span>
+          <h3>Профи</h3>
+          <div class="price">4 900 ₽ <small>/ мес</small></div>
+          <ul>
+            <li>Безлимит смет</li>
+            <li>Excel + PDF экспорт</li>
+            <li>Проверка расхождений</li>
+            <li>Приоритетная поддержка</li>
+          </ul>
+          <a class="btn" href="#cta" style="text-align:center">Выбрать Профи</a>
+        </div>
+        <div class="plan">
+          <h3>Компания</h3>
+          <div class="price">По запросу</div>
+          <ul>
+            <li>Командный доступ</li>
+            <li>Интеграция с 1С</li>
+            <li>Свои нормативы и шаблоны</li>
+          </ul>
+          <a class="btn" href="#cta" style="background:transparent;color:var(--ink);border:1.5px solid var(--ink);text-align:center">Связаться</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Первая смета — через 5 минут</h2>
+        <p>Загрузите чертежи или ведомости и убедитесь сами. Три сметы бесплатно, без карты и без обязательств.</p>
+        <a class="btn" href="#">Загрузить документы</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Smetapro — ИИ-сметы для строительства</span>
+    <span class="mono">Москва · hello@smetapro.ru</span>
+  </div>
+</footer>
+
+</body>
+</html>
