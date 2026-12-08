@@ -29,6 +29,7 @@ body{
   font-family:'Manrope',sans-serif;
   line-height:1.7;
   -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
 }
 .serif{font-family:'Cormorant Garamond',serif}
 .mono{font-family:'JetBrains Mono',monospace}
@@ -49,15 +50,23 @@ header{
   width:34px;height:34px;border:1px solid var(--gold-dim);border-radius:3px;
   display:grid;place-items:center;color:var(--gold);
   font-family:'Cormorant Garamond',serif;font-weight:600;font-size:17px;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s;
 }
+.logo:hover .logo-mark{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 20px -4px var(--gold-dim)}
 .logo-text{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;letter-spacing:.04em}
 .logo-text span{color:var(--gold)}
 .nav-links{display:flex;gap:36px;list-style:none}
 .nav-links a{
   color:var(--muted);text-decoration:none;font-weight:500;font-size:13px;
   letter-spacing:.12em;text-transform:uppercase;transition:color .25s;
+  position:relative;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;
+  background:var(--gold);transition:width .35s cubic-bezier(.2,.8,.2,1);
 }
 .nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
 .btn{
   display:inline-block;text-decoration:none;cursor:pointer;border:none;
   font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;
@@ -65,7 +74,14 @@ header{
   padding:14px 30px;transition:all .3s;
   background:transparent;color:var(--gold);
   border:1px solid var(--gold-dim);
+  position:relative;overflow:hidden;
 }
+.btn::before{
+  content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(227,201,143,.25),transparent);
+  transform:skewX(-20deg);transition:left .6s cubic-bezier(.2,.8,.2,1);
+}
+.btn:hover::before{left:130%}
 .btn:hover{border-color:var(--gold);color:var(--gold-bright);box-shadow:0 0 24px -6px var(--gold-dim)}
 .btn-solid{background:var(--gold);color:#0B0D10;border-color:var(--gold)}
 .btn-solid:hover{background:var(--gold-bright);color:#0B0D10;box-shadow:0 8px 32px -8px var(--gold-dim)}
@@ -88,7 +104,26 @@ header{
   background-size:72px 72px;
   mask-image:radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
 }
-.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center}
+/* подсветка, следующая за курсором */
+.hero-glow{
+  position:absolute;width:560px;height:560px;border-radius:50%;
+  background:radial-gradient(circle, rgba(201,168,106,.10), transparent 65%);
+  pointer-events:none;transform:translate(-50%,-50%);
+  transition:opacity .5s;opacity:0;z-index:1;
+}
+/* парящие частицы */
+.particle{
+  position:absolute;border-radius:50%;pointer-events:none;z-index:1;
+  background:var(--gold);opacity:0;
+  animation:float linear infinite;
+}
+@keyframes float{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  10%{opacity:.5}
+  90%{opacity:.15}
+  100%{transform:translateY(-120px) translateX(24px);opacity:0}
+}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center;z-index:2}
 @media(max-width:960px){.hero-grid{grid-template-columns:1fr;gap:56px}}
 .eyebrow{
   display:inline-flex;align-items:center;gap:12px;
@@ -103,6 +138,18 @@ h1{
   margin-bottom:26px;
 }
 h1 em{font-style:italic;color:var(--gold)}
+/* переливающееся золото в заголовке */
+h1 em{
+  background:linear-gradient(110deg,var(--gold) 20%,var(--gold-bright) 40%,#fff2d9 50%,var(--gold-bright) 60%,var(--gold) 80%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  animation:shimmer 4.5s ease-in-out infinite;
+}
+@keyframes shimmer{
+  0%,100%{background-position:0% 0}
+  50%{background-position:100% 0}
+}
 .hero p.lead{font-size:17px;color:var(--muted);max-width:50ch;margin-bottom:40px;font-weight:400}
 .hero-cta{display:flex;gap:16px;flex-wrap:wrap}
 .hero-note{margin-top:22px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);letter-spacing:.06em}
@@ -114,18 +161,45 @@ h1 em{font-style:italic;color:var(--gold)}
   box-shadow:0 40px 80px -32px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.4);
   overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:13px;
   position:relative;
+  transform-style:preserve-3d;
+  transition:transform .18s ease-out, box-shadow .3s;
+  will-change:transform;
 }
-.estimate::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
-.est-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--hairline);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.est-head .stamp{color:var(--gold);border:1px solid var(--gold-dim);border-radius:2px;padding:3px 10px;letter-spacing:.18em}
-table{width:100%;border-collapse:collapse}
-td{padding:14px 24px;border-bottom:1px solid var(--hairline);color:#C9CFD8}
-td.num{text-align:right;color:var(--ink)}
+.estimate:hover{box-shadow:0 50px 100px -32px rgba(0,0,0,.8), 0 0 40px -10px var(--gold-dim), 0 0 0 1px rgba(0,0,0,.4)}
+/* бегущий золотой блик по рамке */
+.estimate::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 42%,rgba(227,201,143,.12) 50%,transparent 58%);
+  background-size:300% 100%;
+  animation:sweep 5s ease-in-out infinite;
+}
+@keyframes sweep{
+  0%{background-position:120% 0}
+  55%,100%{background-position:-120% 0}
+}
+.estimate::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);z-index:2}
+.est-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--hairline);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);position:relative;z-index:2}
+.est-head .stamp{color:var(--gold);border:1px solid var(--gold-dim);border-radius:2px;padding:3px 10px;letter-spacing:.18em;animation:stampIn .6s 1.4s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes stampIn{
+  from{transform:scale(2.2) rotate(-14deg);opacity:0}
+  to{transform:scale(1) rotate(-2deg);opacity:1}
+}
+.est-head .stamp{display:inline-block;transform:rotate(-2deg)}
+table{width:100%;border-collapse:collapse;position:relative;z-index:2}
+td{padding:14px 24px;border-bottom:1px solid var(--hairline);color:#C9CFD8;opacity:0;animation:rowIn .5s ease-out backwards}
+@keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+td:nth-child(1){animation-delay:calc(.6s + var(--i,0)*.12s)}
+td.num{text-align:right;color:var(--ink);animation-delay:calc(.75s + var(--i,0)*.12s)}
+tr:nth-child(1) td{--i:0}
+tr:nth-child(2) td{--i:1}
+tr:nth-child(3) td{--i:2}
+tr:nth-child(4) td{--i:3}
+tr:nth-child(5) td{--i:4}
 tr.fill td{color:var(--gold-bright)}
 tr.fill .bar{display:inline-block;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));margin-right:10px;vertical-align:middle}
-.est-total{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:rgba(201,168,106,.06);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.est-total{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:rgba(201,168,106,.06);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);position:relative;z-index:2}
 .est-total b{font-size:19px;color:var(--gold-bright);letter-spacing:.02em;font-weight:500}
-.est-foot{padding:14px 24px;font-size:11px;letter-spacing:.1em;color:#5C6470;display:flex;justify-content:space-between;text-transform:uppercase}
+.est-foot{padding:14px 24px;font-size:11px;letter-spacing:.1em;color:#5C6470;display:flex;justify-content:space-between;text-transform:uppercase;position:relative;z-index:2}
 
 /* ===== sections ===== */
 section{padding:110px 0;position:relative}
@@ -135,7 +209,7 @@ section + section{border-top:1px solid var(--hairline)}
   letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
   display:flex;align-items:center;gap:16px;margin-bottom:22px;
 }
-.sec-label::after{content:"";width:48px;height:1px;background:var(--gold-dim)}
+.sec-label::after{content:"";width:48px;height:1px;background:var(--gold-dim);transform-origin:left;transition:width .6s}
 h2{
   font-family:'Cormorant Garamond',serif;font-weight:500;
   font-size:clamp(30px,3.8vw,46px);line-height:1.15;margin-bottom:20px;
@@ -145,15 +219,21 @@ h2 em{font-style:italic;color:var(--gold)}
 
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hairline);border:1px solid var(--hairline)}
 @media(max-width:820px){.steps{grid-template-columns:1fr}}
-.step{background:var(--bg);padding:40px 34px;position:relative;transition:background .35s}
+.step{background:var(--bg);padding:40px 34px;position:relative;transition:background .35s;overflow:hidden}
+.step::after{
+  content:"";position:absolute;top:0;left:0;width:2px;height:0;
+  background:linear-gradient(180deg,var(--gold),transparent);
+  transition:height .6s cubic-bezier(.2,.8,.2,1);
+}
+.step:hover::after{height:100%}
 .step:hover{background:var(--bg2)}
 .step::before{
   content:attr(data-n);
   font-family:'Cormorant Garamond',serif;font-weight:500;font-style:italic;
   font-size:52px;color:var(--gold-dim);display:block;margin-bottom:18px;line-height:1;
-  transition:color .35s;
+  transition:color .35s, transform .5s cubic-bezier(.2,.8,.2,1);
 }
-.step:hover::before{color:var(--gold)}
+.step:hover::before{color:var(--gold);transform:translateX(6px)}
 .step h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:23px;margin-bottom:10px}
 .step p{font-size:15px;color:var(--muted)}
 
@@ -161,7 +241,7 @@ h2 em{font-style:italic;color:var(--gold)}
 .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hairline);border:1px solid var(--hairline)}
 @media(max-width:960px){.feats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.feats{grid-template-columns:1fr}}
-.feat{background:var(--bg2);padding:36px 30px;transition:background .35s}
+.feat{background:var(--bg2);padding:36px 30px;transition:background .35s;position:relative}
 .feat:hover{background:#181d25}
 .feat h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;margin-bottom:8px;color:var(--ink)}
 .feat p{font-size:14.5px;color:var(--muted)}
@@ -169,7 +249,9 @@ h2 em{font-style:italic;color:var(--gold)}
   font-size:20px;margin-bottom:20px;display:inline-grid;place-items:center;
   width:48px;height:48px;border:1px solid var(--line);border-radius:3px;
   background:rgba(201,168,106,.05);
+  transition:transform .5s cubic-bezier(.2,1.4,.4,1), box-shadow .4s, border-color .4s;
 }
+.feat:hover .ico{transform:translateY(-6px) scale(1.1) rotate(-4deg);box-shadow:0 12px 28px -8px var(--gold-dim);border-color:var(--gold-dim)}
 
 /* pricing */
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:stretch}
@@ -178,8 +260,16 @@ h2 em{font-style:italic;color:var(--gold)}
   background:var(--panel);border:1px solid var(--hairline);border-radius:4px;
   padding:44px 36px;display:flex;flex-direction:column;
   transition:border-color .35s, transform .35s;
+  position:relative;overflow:hidden;
 }
-.plan:hover{border-color:var(--gold-dim);transform:translateY(-4px)}
+.plan:hover{border-color:var(--gold-dim);transform:translateY(-8px)}
+/* золотое свечение снизу при наведении */
+.plan::after{
+  content:"";position:absolute;left:10%;right:10%;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.plan:hover::after{opacity:1}
 .plan.hot{
   border:1px solid var(--gold-dim);
   box-shadow:0 32px 64px -32px rgba(201,168,106,.18);
@@ -218,10 +308,10 @@ h2 em{font-style:italic;color:var(--gold)}
   border:1px solid var(--hairline);
   background:rgba(255,255,255,.03);color:var(--ink);
   font-family:'Manrope',sans-serif;font-size:15px;
-  transition:border-color .3s;
+  transition:border-color .3s, box-shadow .3s, background .3s;
 }
 .lead-form input::placeholder,.lead-form textarea::placeholder{color:#5C6470}
-.lead-form input:focus,.lead-form textarea:focus{outline:none;border-color:var(--gold-dim)}
+.lead-form input:focus,.lead-form textarea:focus{outline:none;border-color:var(--gold-dim);background:rgba(201,168,106,.04);box-shadow:0 0 0 3px rgba(201,168,106,.08)}
 .lead-form .btn{width:100%;background:var(--gold);color:#0B0D10;font-size:14px;padding:16px}
 .lead-form .btn:hover{background:var(--gold-bright)}
 .lead-form .btn[disabled]{opacity:.6;cursor:wait}
@@ -241,9 +331,20 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 .hero-copy>*:nth-child(3){animation-delay:.24s}
 .hero-copy>*:nth-child(4){animation-delay:.36s}
 .estimate{animation:rise 1s .45s ease-out backwards}
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease, transform .8s ease}
+/* каскадное появление карточек */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.reveal .step,.reveal .feat,.reveal .plan{
+  opacity:0;transform:translateY(26px) scale(.98);
+  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.reveal.in .step,.reveal.in .feat,.reveal.in .plan{opacity:1;transform:none}
+.reveal.in .step:nth-child(2),.reveal.in .feat:nth-child(2),.reveal.in .plan:nth-child(2){transition-delay:.12s}
+.reveal.in .step:nth-child(3),.reveal.in .feat:nth-child(3),.reveal.in .plan:nth-child(3){transition-delay:.24s}
+.reveal.in .feat:nth-child(4){transition-delay:.36s}
+.reveal.in .feat:nth-child(5){transition-delay:.48s}
+.reveal.in .feat:nth-child(6){transition-delay:.6s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.reveal .step,.reveal .feat,.reveal .plan{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -261,7 +362,8 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 </header>
 
 <main>
-  <div class="hero">
+  <div class="hero" id="hero">
+    <div class="hero-glow" id="hero-glow"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <span class="eyebrow">ИИ-сметы · Москва</span>
@@ -274,7 +376,7 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
         <p class="hero-note">Первые 3 сметы — бесплатно, без карты</p>
       </div>
 
-      <div class="estimate" role="img" aria-label="Пример сметы, составленной Smetapro">
+      <div class="estimate" id="estimate" role="img" aria-label="Пример сметы, составленной Smetapro">
         <div class="est-head"><span>Смета № 2026-114</span><span class="stamp">Проверено ИИ</span></div>
         <table>
           <tr><td>Кладка стен, кирпич 1.5</td><td class="num">2 480 м²</td></tr>
@@ -283,7 +385,7 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
           <tr class="fill"><td><span class="bar" style="width:40px"></span>Кровля, мягкая черепица</td><td class="num">540 м²</td></tr>
           <tr><td>Чистовая отделка</td><td class="num">3 200 м²</td></tr>
         </table>
-        <div class="est-total"><span>Итого</span><b>18 412 640 ₽</b></div>
+        <div class="est-total"><span>Итого</span><b id="est-total-num" data-target="18412640">0 ₽</b></div>
         <div class="est-foot"><span>ФЕР · ТСН-2001 · ТЕР</span><span>готово · 4 мин</span></div>
       </div>
     </div>
@@ -406,21 +508,84 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 </footer>
 
 <script>
-// Плавное появление секций при скролле
+// ===== Появление секций при скролле (каскадом) =====
 var io=new IntersectionObserver(function(entries){
   entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
 },{threshold:.15});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
 
-// Отправка заявки через Web3Forms
+// ===== Подсветка за курсором в hero =====
+var hero=document.getElementById('hero'),glow=document.getElementById('hero-glow');
+if(hero&&glow&&matchMedia('(hover:hover)').matches){
+  hero.addEventListener('mousemove',function(e){
+    var r=hero.getBoundingClientRect();
+    glow.style.opacity='1';
+    glow.style.left=(e.clientX-r.left)+'px';
+    glow.style.top=(e.clientY-r.top)+'px';
+  });
+  hero.addEventListener('mouseleave',function(){glow.style.opacity='0';});
+}
+
+// ===== 3D-наклон карточки сметы =====
+var card=document.getElementById('estimate');
+if(card&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  card.addEventListener('mousemove',function(e){
+    var r=card.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform='perspective(1000px) rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg) translateY(-4px)';
+  });
+  card.addEventListener('mouseleave',function(){card.style.transform='';});
+}
+
+// ===== Счётчик итоговой суммы =====
+var totalEl=document.getElementById('est-total-num');
+if(totalEl&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  var started=false;
+  var tio=new IntersectionObserver(function(entries){
+    if(entries[0].isIntersecting&&!started){
+      started=true;tio.disconnect();
+      var target=parseInt(totalEl.dataset.target,10),t0=null;
+      function tick(ts){
+        if(!t0)t0=ts;
+        var p=Math.min((ts-t0)/1800,1);
+        p=1-Math.pow(1-p,3); // ease-out cubic
+        var val=Math.round(target*p);
+        totalEl.textContent=val.toLocaleString('ru-RU')+' ₽';
+        if(p<1)requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  },{threshold:.4});
+  tio.observe(totalEl);
+}
+
+// ===== Парящие золотые частицы в hero =====
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var n=14;
+  for(var i=0;i<n;i++){
+    var p=document.createElement('span');
+    p.className='particle';
+    var s=2+Math.random()*3;
+    p.style.width=s+'px';p.style.height=s+'px';
+    p.style.left=(5+Math.random()*90)+'%';
+    p.style.top=(30+Math.random()*65)+'%';
+    p.style.animationDuration=(7+Math.random()*9)+'s';
+    p.style.animationDelay=(Math.random()*10)+'s';
+    p.style.opacity='0';
+    hero.appendChild(p);
+  }
+})();
+
+// ===== Отправка заявки через Web3Forms =====
 var form=document.getElementById('lead-form');
 var btn=document.getElementById('lead-btn');
-var status=document.getElementById('lead-status');
+var statusEl=document.getElementById('lead-status');
 form.addEventListener('submit',function(e){
   e.preventDefault();
   btn.disabled=true;
   btn.textContent='Отправляем...';
-  status.textContent='';
+  statusEl.textContent='';
   var data={};
   new FormData(form).forEach(function(v,k){data[k]=v;});
   fetch('https://api.web3forms.com/submit',{
@@ -437,13 +602,13 @@ form.addEventListener('submit',function(e){
     }else{
       btn.disabled=false;
       btn.textContent='Отправить заявку';
-      status.textContent='Ошибка отправки. Попробуйте ещё раз или напишите нам напрямую.';
+      statusEl.textContent='Ошибка отправки. Попробуйте ещё раз или напишите нам напрямую.';
     }
   })
   .catch(function(){
     btn.disabled=false;
     btn.textContent='Отправить заявку';
-    status.textContent='Ошибка связи. Проверьте интернет и попробуйте ещё раз.';
+    statusEl.textContent='Ошибка связи. Проверьте интернет и попробуйте ещё раз.';
   });
 });
 </script>
