@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://suckovandrej471-hash.github.io/smetapro/sitemap.xml
