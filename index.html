@@ -42,6 +42,7 @@ header{
   position:sticky;top:0;z-index:20;
   background:rgba(11,13,16,.82);
   backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--hairline);
 }
 .nav{display:flex;align-items:center;justify-content:space-between;height:76px}
@@ -90,7 +91,7 @@ header{
 /* ===== hero ===== */
 .hero{
   position:relative;
-  padding:130px 0 110px;
+  padding:110px 0 90px;
   background:
     radial-gradient(ellipse 60% 50% at 75% 10%, rgba(201,168,106,.09), transparent 60%),
     radial-gradient(ellipse 50% 40% at 15% 90%, rgba(201,168,106,.05), transparent 60%);
@@ -102,6 +103,7 @@ header{
     linear-gradient(var(--hairline) 1px, transparent 1px),
     linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
   background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
   mask-image:radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
 }
 /* подсветка, следующая за курсором */
@@ -138,13 +140,15 @@ h1{
   margin-bottom:26px;
 }
 h1 em{font-style:italic;color:var(--gold)}
-/* переливающееся золото в заголовке */
-h1 em{
-  background:linear-gradient(110deg,var(--gold) 20%,var(--gold-bright) 40%,#fff2d9 50%,var(--gold-bright) 60%,var(--gold) 80%);
-  background-size:220% 100%;
-  -webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;color:transparent;
-  animation:shimmer 4.5s ease-in-out infinite;
+/* переливающееся золото в заголовке (с fallback-цветом) */
+@supports (-webkit-background-clip:text) or (background-clip:text){
+  h1 em{
+    background:linear-gradient(110deg,var(--gold) 20%,var(--gold-bright) 40%,#fff2d9 50%,var(--gold-bright) 60%,var(--gold) 80%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:shimmer 4.5s ease-in-out infinite;
+  }
 }
 @keyframes shimmer{
   0%,100%{background-position:0% 0}
@@ -159,16 +163,16 @@ h1 em{
   background:linear-gradient(160deg,var(--panel),#10131a);
   border:1px solid var(--line);border-radius:4px;
   box-shadow:0 40px 80px -32px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.4);
-  overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:13px;
+  font-family:'JetBrains Mono',monospace;font-size:13px;
   position:relative;
   transform-style:preserve-3d;
   transition:transform .18s ease-out, box-shadow .3s;
   will-change:transform;
 }
 .estimate:hover{box-shadow:0 50px 100px -32px rgba(0,0,0,.8), 0 0 40px -10px var(--gold-dim), 0 0 0 1px rgba(0,0,0,.4)}
-/* бегущий золотой блик по рамке */
-.estimate::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
+/* бегущий золотой блик */
+.estimate .sweep{
+  position:absolute;inset:0;pointer-events:none;z-index:1;
   background:linear-gradient(115deg,transparent 42%,rgba(227,201,143,.12) 50%,transparent 58%);
   background-size:300% 100%;
   animation:sweep 5s ease-in-out infinite;
@@ -177,24 +181,28 @@ h1 em{
   0%{background-position:120% 0}
   55%,100%{background-position:-120% 0}
 }
-.estimate::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);z-index:2}
+.estimate .topline{position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);z-index:2}
 .est-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--hairline);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);position:relative;z-index:2}
-.est-head .stamp{color:var(--gold);border:1px solid var(--gold-dim);border-radius:2px;padding:3px 10px;letter-spacing:.18em;animation:stampIn .6s 1.4s cubic-bezier(.2,1.6,.4,1) backwards}
+.est-head .stamp{
+  display:inline-block;color:var(--gold);border:1px solid var(--gold-dim);border-radius:2px;
+  padding:3px 10px;letter-spacing:.18em;transform:rotate(-2deg);
+  animation:stampIn .6s 1.2s cubic-bezier(.2,1.6,.4,1) backwards;
+}
 @keyframes stampIn{
   from{transform:scale(2.2) rotate(-14deg);opacity:0}
   to{transform:scale(1) rotate(-2deg);opacity:1}
 }
-.est-head .stamp{display:inline-block;transform:rotate(-2deg)}
 table{width:100%;border-collapse:collapse;position:relative;z-index:2}
-td{padding:14px 24px;border-bottom:1px solid var(--hairline);color:#C9CFD8;opacity:0;animation:rowIn .5s ease-out backwards}
+td{padding:14px 24px;border-bottom:1px solid var(--hairline);color:#C9CFD8}
+td.num{text-align:right;color:var(--ink)}
+/* строки проявляются по очереди — простые задержки, работает во всех браузерах */
+tbody tr{animation:rowIn .5s ease-out backwards}
+tbody tr:nth-child(1){animation-delay:.6s}
+tbody tr:nth-child(2){animation-delay:.72s}
+tbody tr:nth-child(3){animation-delay:.84s}
+tbody tr:nth-child(4){animation-delay:.96s}
+tbody tr:nth-child(5){animation-delay:1.08s}
 @keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-td:nth-child(1){animation-delay:calc(.6s + var(--i,0)*.12s)}
-td.num{text-align:right;color:var(--ink);animation-delay:calc(.75s + var(--i,0)*.12s)}
-tr:nth-child(1) td{--i:0}
-tr:nth-child(2) td{--i:1}
-tr:nth-child(3) td{--i:2}
-tr:nth-child(4) td{--i:3}
-tr:nth-child(5) td{--i:4}
 tr.fill td{color:var(--gold-bright)}
 tr.fill .bar{display:inline-block;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));margin-right:10px;vertical-align:middle}
 .est-total{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:rgba(201,168,106,.06);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);position:relative;z-index:2}
@@ -209,7 +217,7 @@ section + section{border-top:1px solid var(--hairline)}
   letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
   display:flex;align-items:center;gap:16px;margin-bottom:22px;
 }
-.sec-label::after{content:"";width:48px;height:1px;background:var(--gold-dim);transform-origin:left;transition:width .6s}
+.sec-label::after{content:"";width:48px;height:1px;background:var(--gold-dim)}
 h2{
   font-family:'Cormorant Garamond',serif;font-weight:500;
   font-size:clamp(30px,3.8vw,46px);line-height:1.15;margin-bottom:20px;
@@ -344,6 +352,8 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 .reveal.in .feat:nth-child(4){transition-delay:.36s}
 .reveal.in .feat:nth-child(5){transition-delay:.48s}
 .reveal.in .feat:nth-child(6){transition-delay:.6s}
+/* страховка: если JS не сработал, всё должно быть видно */
+.no-js .reveal,.no-js .reveal .step,.no-js .reveal .feat,.no-js .reveal .plan{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.reveal .step,.reveal .feat,.reveal .plan{opacity:1;transform:none}}
 </style>
 </head>
@@ -377,13 +387,17 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
       </div>
 
       <div class="estimate" id="estimate" role="img" aria-label="Пример сметы, составленной Smetapro">
+        <span class="sweep" aria-hidden="true"></span>
+        <span class="topline" aria-hidden="true"></span>
         <div class="est-head"><span>Смета № 2026-114</span><span class="stamp">Проверено ИИ</span></div>
         <table>
-          <tr><td>Кладка стен, кирпич 1.5</td><td class="num">2 480 м²</td></tr>
-          <tr class="fill"><td><span class="bar" style="width:64px"></span>Утепление фасада</td><td class="num">1 120 м²</td></tr>
-          <tr><td>Монолитный каркас</td><td class="num">860 м³</td></tr>
-          <tr class="fill"><td><span class="bar" style="width:40px"></span>Кровля, мягкая черепица</td><td class="num">540 м²</td></tr>
-          <tr><td>Чистовая отделка</td><td class="num">3 200 м²</td></tr>
+          <tbody>
+            <tr><td>Кладка стен, кирпич 1.5</td><td class="num">2 480 м²</td></tr>
+            <tr class="fill"><td><span class="bar" style="width:64px"></span>Утепление фасада</td><td class="num">1 120 м²</td></tr>
+            <tr><td>Монолитный каркас</td><td class="num">860 м³</td></tr>
+            <tr class="fill"><td><span class="bar" style="width:40px"></span>Кровля, мягкая черепица</td><td class="num">540 м²</td></tr>
+            <tr><td>Чистовая отделка</td><td class="num">3 200 м²</td></tr>
+          </tbody>
         </table>
         <div class="est-total"><span>Итого</span><b id="est-total-num" data-target="18412640">0 ₽</b></div>
         <div class="est-foot"><span>ФЕР · ТСН-2001 · ТЕР</span><span>готово · 4 мин</span></div>
@@ -514,9 +528,9 @@ var io=new IntersectionObserver(function(entries){
 },{threshold:.15});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
 
-// ===== Подсветка за курсором в hero =====
+// ===== Подсветка за курсором в hero (только десктоп) =====
 var hero=document.getElementById('hero'),glow=document.getElementById('hero-glow');
-if(hero&&glow&&matchMedia('(hover:hover)').matches){
+if(hero&&glow&&matchMedia('(hover:hover) and (pointer:fine)').matches){
   hero.addEventListener('mousemove',function(e){
     var r=hero.getBoundingClientRect();
     glow.style.opacity='1';
@@ -526,9 +540,9 @@ if(hero&&glow&&matchMedia('(hover:hover)').matches){
   hero.addEventListener('mouseleave',function(){glow.style.opacity='0';});
 }
 
-// ===== 3D-наклон карточки сметы =====
+// ===== 3D-наклон карточки сметы (только десктоп) =====
 var card=document.getElementById('estimate');
-if(card&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+if(card&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   card.addEventListener('mousemove',function(e){
     var r=card.getBoundingClientRect();
     var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
@@ -539,7 +553,7 @@ if(card&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-moti
 
 // ===== Счётчик итоговой суммы =====
 var totalEl=document.getElementById('est-total-num');
-if(totalEl&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+if(totalEl&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&'IntersectionObserver' in window){
   var started=false;
   var tio=new IntersectionObserver(function(entries){
     if(entries[0].isIntersecting&&!started){
@@ -548,7 +562,7 @@ if(totalEl&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
       function tick(ts){
         if(!t0)t0=ts;
         var p=Math.min((ts-t0)/1800,1);
-        p=1-Math.pow(1-p,3); // ease-out cubic
+        p=1-Math.pow(1-p,3);
         var val=Math.round(target*p);
         totalEl.textContent=val.toLocaleString('ru-RU')+' ₽';
         if(p<1)requestAnimationFrame(tick);
@@ -572,7 +586,6 @@ if(totalEl&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     p.style.top=(30+Math.random()*65)+'%';
     p.style.animationDuration=(7+Math.random()*9)+'s';
     p.style.animationDelay=(Math.random()*10)+'s';
-    p.style.opacity='0';
     hero.appendChild(p);
   }
 })();
