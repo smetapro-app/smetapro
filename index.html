@@ -4,7 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smetapro — ИИ-сметы для строительства</title>
-<meta name="description" content="Smetapro читает чертежи, ведомости и ТЗ и сам составляет точную строительную смету за минуты.">
+<meta name="description" content="Smetapro читает чертежи, ведомости и ТЗ и сам составляет точную строительную смету за минуты. Загрузите документы — получите готовый расчёт с расценками ФЕР и ТСН.">
+<meta name="keywords" content="ИИ-смета, строительная смета, смета онлайн, составление смет, ФЕР, ТСН, автоматизация смет">
+<link rel="canonical" href="https://suckovandrej471-hash.github.io/smetapro/">
+<meta name="theme-color" content="#0B0D10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Smetapro">
+<meta property="og:title" content="Smetapro — смета за минуты, а не за неделю">
+<meta property="og:description" content="ИИ читает чертежи, ведомости и ТЗ и сам составляет точную строительную смету. Первые 3 сметы — бесплатно.">
+<meta property="og:url" content="https://suckovandrej471-hash.github.io/smetapro/">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Smetapro — ИИ-сметы для строительства">
+<meta name="twitter:description" content="Смета за минуты, а не за неделю. Загрузите документы — получите готовый расчёт.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -106,14 +118,12 @@ header{
   -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
   mask-image:radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
 }
-/* подсветка, следующая за курсором */
 .hero-glow{
   position:absolute;width:560px;height:560px;border-radius:50%;
   background:radial-gradient(circle, rgba(201,168,106,.10), transparent 65%);
   pointer-events:none;transform:translate(-50%,-50%);
   transition:opacity .5s;opacity:0;z-index:1;
 }
-/* парящие частицы */
 .particle{
   position:absolute;border-radius:50%;pointer-events:none;z-index:1;
   background:var(--gold);opacity:0;
@@ -140,7 +150,6 @@ h1{
   margin-bottom:26px;
 }
 h1 em{font-style:italic;color:var(--gold)}
-/* переливающееся золото в заголовке (с fallback-цветом) */
 @supports (-webkit-background-clip:text) or (background-clip:text){
   h1 em{
     background:linear-gradient(110deg,var(--gold) 20%,var(--gold-bright) 40%,#fff2d9 50%,var(--gold-bright) 60%,var(--gold) 80%);
@@ -170,7 +179,6 @@ h1 em{font-style:italic;color:var(--gold)}
   will-change:transform;
 }
 .estimate:hover{box-shadow:0 50px 100px -32px rgba(0,0,0,.8), 0 0 40px -10px var(--gold-dim), 0 0 0 1px rgba(0,0,0,.4)}
-/* бегущий золотой блик */
 .estimate .sweep{
   position:absolute;inset:0;pointer-events:none;z-index:1;
   background:linear-gradient(115deg,transparent 42%,rgba(227,201,143,.12) 50%,transparent 58%);
@@ -195,7 +203,6 @@ h1 em{font-style:italic;color:var(--gold)}
 table{width:100%;border-collapse:collapse;position:relative;z-index:2}
 td{padding:14px 24px;border-bottom:1px solid var(--hairline);color:#C9CFD8}
 td.num{text-align:right;color:var(--ink)}
-/* строки проявляются по очереди — простые задержки, работает во всех браузерах */
 tbody tr{animation:rowIn .5s ease-out backwards}
 tbody tr:nth-child(1){animation-delay:.6s}
 tbody tr:nth-child(2){animation-delay:.72s}
@@ -271,7 +278,6 @@ h2 em{font-style:italic;color:var(--gold)}
   position:relative;overflow:hidden;
 }
 .plan:hover{border-color:var(--gold-dim);transform:translateY(-8px)}
-/* золотое свечение снизу при наведении */
 .plan::after{
   content:"";position:absolute;left:10%;right:10%;bottom:0;height:1px;
   background:linear-gradient(90deg,transparent,var(--gold),transparent);
@@ -339,7 +345,6 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
 .hero-copy>*:nth-child(3){animation-delay:.24s}
 .hero-copy>*:nth-child(4){animation-delay:.36s}
 .estimate{animation:rise 1s .45s ease-out backwards}
-/* каскадное появление карточек */
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 .reveal .step,.reveal .feat,.reveal .plan{
@@ -518,6 +523,24 @@ footer{border-top:1px solid var(--hairline);padding:40px 0;font-size:13px;color:
     <span class="mono">Москва · hello@smetapro.ru</span>
   </div>
 </footer>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(114961673, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:true
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114961673" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
 
 <script>
 // ===== Появление секций при скролле (каскадом) =====
