@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Загрузить документы — Smetapro</title>
+<meta name="description" content="Загрузите чертёж, ведомость или ТЗ — Smetapro составит точную строительную смету за минуты.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#0B0D10; --bg2:#111419; --panel:#151A21;
+  --ink:#EAE6DC; --muted:#9AA1AC;
+  --gold:#C9A86A; --gold-bright:#E3C98F;
+  --gold-dim:rgba(201,168,106,.35);
+  --line:rgba(201,168,106,.18);
+  --hairline:rgba(234,230,220,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+::selection{background:var(--gold-dim);color:#fff}
+
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(11,13,16,.82);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--hairline);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.logo-mark{
+  width:34px;height:34px;border:1px solid var(--gold-dim);border-radius:3px;
+  display:grid;place-items:center;color:var(--gold);
+  font-family:'Cormorant Garamond',serif;font-weight:600;font-size:17px;
+}
+.logo-text{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;letter-spacing:.04em}
+.logo-text span{color:var(--gold)}
+.back{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;transition:color .25s}
+.back:hover{color:var(--gold)}
+
+main{padding:90px 0 110px;position:relative}
+main::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 45% at 50% 0%, rgba(201,168,106,.09), transparent 65%);
+}
+.page-head{text-align:center;margin-bottom:56px;position:relative}
+.sec-label{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+  display:inline-flex;align-items:center;gap:16px;margin-bottom:22px;
+}
+.sec-label::before,.sec-label::after{content:"";width:36px;height:1px;background:var(--gold-dim)}
+h1{
+  font-family:'Cormorant Garamond',serif;font-weight:500;
+  font-size:clamp(34px,4.6vw,54px);line-height:1.1;margin-bottom:18px;
+}
+h1 em{font-style:italic;color:var(--gold)}
+.page-lead{color:var(--muted);max-width:54ch;margin:0 auto}
+
+.upload-card{
+  border:1px solid var(--line);border-radius:4px;
+  background:linear-gradient(170deg,#1a1d24,var(--panel));
+  box-shadow:0 32px 64px -32px rgba(0,0,0,.7);
+  padding:52px 44px;position:relative;overflow:hidden;
+  max-width:640px;margin:0 auto;
+}
+.upload-card::before{content:"";position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+
+.dropzone{
+  border:1.5px dashed var(--gold-dim);border-radius:4px;
+  padding:44px 24px;text-align:center;cursor:pointer;
+  transition:border-color .3s, background .3s, transform .3s;
+  margin-bottom:28px;position:relative;
+}
+.dropzone:hover,.dropzone.drag{
+  border-color:var(--gold);background:rgba(201,168,106,.05);
+}
+.dropzone .ico{font-size:32px;display:block;margin-bottom:12px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.dropzone .t1{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:4px}
+.dropzone .t2{font-size:13px;color:var(--muted)}
+.dropzone input{display:none}
+.file-chip{
+  display:none;align-items:center;gap:12px;margin-bottom:28px;
+  border:1px solid var(--line);border-radius:3px;padding:14px 18px;
+  font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold-bright);
+  background:rgba(201,168,106,.05);
+}
+.file-chip.show{display:flex}
+.file-chip .x{margin-left:auto;cursor:pointer;color:var(--muted);background:none;border:none;font-size:16px;padding:0 4px}
+.file-chip .x:hover{color:var(--gold)}
+
+.lead-form{display:grid;gap:20px}
+.lead-form label{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+  color:var(--gold);letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:8px;
+}
+.lead-form input,.lead-form textarea{
+  width:100%;padding:14px 16px;border-radius:2px;
+  border:1px solid var(--hairline);
+  background:rgba(255,255,255,.03);color:var(--ink);
+  font-family:'Manrope',sans-serif;font-size:15px;
+  transition:border-color .3s, box-shadow .3s, background .3s;
+}
+.lead-form input::placeholder,.lead-form textarea::placeholder{color:#5C6470}
+.lead-form input:focus,.lead-form textarea:focus{outline:none;border-color:var(--gold-dim);background:rgba(201,168,106,.04);box-shadow:0 0 0 3px rgba(201,168,106,.08)}
+.btn{
+  display:inline-block;text-decoration:none;cursor:pointer;border:none;
+  font-family:'Manrope',sans-serif;font-weight:600;font-size:14px;
+  letter-spacing:.14em;text-transform:uppercase;
+  padding:16px 30px;transition:all .3s;
+  background:var(--gold);color:#0B0D10;
+  position:relative;overflow:hidden;text-align:center;
+}
+.btn::before{
+  content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:skewX(-20deg);transition:left .6s cubic-bezier(.2,.8,.2,1);
+}
+.btn:hover::before{left:130%}
+.btn:hover{background:var(--gold-bright);box-shadow:0 8px 32px -8px var(--gold-dim)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.note{text-align:center;font-size:12px;color:#5C6470;margin-top:2px}
+
+.success{display:none;text-align:center;padding:30px 0}
+.success.show{display:block;animation:rise .7s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.success .big{font-size:48px;margin-bottom:16px}
+.success h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:30px;margin-bottom:10px}
+.success p{color:var(--muted);max-width:44ch;margin:0 auto}
+
+.steps-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--hairline);border:1px solid var(--hairline);
+  max-width:860px;margin:72px auto 0;
+}
+@media(max-width:720px){.steps-row{grid-template-columns:1fr}}
+.mini{background:var(--bg);padding:26px 22px}
+.mini .n{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:32px;color:var(--gold-dim);line-height:1;margin-bottom:8px}
+.mini h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:19px;margin-bottom:4px}
+.mini p{font-size:13.5px;color:var(--muted)}
+
+footer{border-top:1px solid var(--hairline);padding:32px 0;font-size:13px;color:#5C6470;text-align:center}
+footer .mono{color:var(--gold);letter-spacing:.06em}
+@media(max-width:600px){.upload-card{padding:36px 22px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/"><span class="logo-mark">См</span><span class="logo-text">Smeta<span>pro</span></span></a>
+    <a class="back" href="/">← На главную</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="sec-label">Загрузка документов</p>
+      <h1>Пришлите документы —<br><em>получите смету</em></h1>
+      <p class="page-lead">Загрузите чертёж, ведомость или ТЗ и оставьте контакт. Мы посчитаем и вернёмся с готовой сметой. Первые 3 сметы — бесплатно.</p>
+    </div>
+
+    <div class="upload-card">
+      <form class="lead-form" id="up-form">
+        <div class="dropzone" id="dz" role="button" tabindex="0" aria-label="Выбрать файл">
+          <span class="ico">📄</span>
+          <div class="t1">Перетащите файл сюда</div>
+          <div class="t2">или нажмите, чтобы выбрать · PDF, DWG, Excel, фото · до 5 МБ</div>
+          <input type="file" id="file-input" accept=".pdf,.dwg,.dxf,.xls,.xlsx,.csv,.png,.jpg,.jpeg">
+        </div>
+        <div class="file-chip" id="file-chip">
+          <span id="file-name"></span>
+          <span id="file-size" style="color:var(--muted)"></span>
+          <button type="button" class="x" id="file-clear" aria-label="Убрать файл">✕</button>
+        </div>
+        <div>
+          <label for="f-name">Ваше имя</label>
+          <input id="f-name" type="text" name="Имя" placeholder="Иван" required>
+        </div>
+        <div>
+          <label for="f-phone">Телефон или Telegram</label>
+          <input id="f-phone" type="text" name="Контакт" placeholder="+7 900 000-00-00 или @username" required>
+        </div>
+        <div>
+          <label for="f-task">Что нужно посчитать?</label>
+          <textarea id="f-task" name="Задача" rows="3" placeholder="Например: смета на кладку и отделку, объект 300 м²"></textarea>
+        </div>
+        <button class="btn" type="submit" id="up-btn">Отправить на расчёт</button>
+        <p class="note" id="up-status">Нажимая кнопку, вы соглашаетесь на обработку данных</p>
+      </form>
+
+      <div class="success" id="success">
+        <div class="big">✅</div>
+        <h2>Документы получены!</h2>
+        <p>Спасибо! Мы посчитаем смету и свяжемся с вами в ближайшее время.</p>
+      </div>
+    </div>
+
+    <div class="steps-row">
+      <div class="mini"><div class="n">01</div><h3>Загрузка</h3><p>Пришлите чертёж, ведомость или ТЗ в любом рабочем формате.</p></div>
+      <div class="mini"><div class="n">02</div><h3>Расчёт</h3><p>ИИ раскладывает работы по расценкам ФЕР и ТСН, мы проверяем результат.</p></div>
+      <div class="mini"><div class="n">03</div><h3>Смета у вас</h3><p>Готовый документ в Excel или PDF — за минуты, а не за неделю.</p></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Smetapro · <span class="mono">hello@smetapro.ru</span></div>
+</footer>
+
+<script>
+var ACCESS_KEY='49149a6f-111e-40bd-ab1d-f8938f91123f';
+var MAX_MB=5;
+
+var dz=document.getElementById('dz');
+var input=document.getElementById('file-input');
+var chip=document.getElementById('file-chip');
+var chipName=document.getElementById('file-name');
+var chipSize=document.getElementById('file-size');
+var fileClear=document.getElementById('file-clear');
+var form=document.getElementById('up-form');
+var btn=document.getElementById('up-btn');
+var statusEl=document.getElementById('up-status');
+var successEl=document.getElementById('success');
+var currentFile=null;
+
+function setFile(f){
+  if(!f)return;
+  if(f.size>MAX_MB*1024*1024){
+    statusEl.textContent='Файл больше '+MAX_MB+' МБ — пришлите его на hello@smetapro.ru';
+    return;
+  }
+  currentFile=f;
+  chipName.textContent=f.name;
+  chipSize.textContent='· '+(f.size/1024/1024).toFixed(2)+' МБ';
+  chip.classList.add('show');
+  statusEl.textContent='Нажимая кнопку, вы соглашаетесь на обработку данных';
+}
+dz.addEventListener('click',function(){input.click();});
+dz.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();}});
+input.addEventListener('change',function(){setFile(input.files[0]);});
+['dragenter','dragover'].forEach(function(ev){
+  dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('drag');});
+});
+['dragleave','drop'].forEach(function(ev){
+  dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('drag');});
+});
+dz.addEventListener('drop',function(e){
+  if(e.dataTransfer.files.length)setFile(e.dataTransfer.files[0]);
+});
+fileClear.addEventListener('click',function(){
+  currentFile=null;input.value='';chip.classList.remove('show');
+});
+
+function toBase64(file){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(){resolve(r.result.split(',')[1]);};
+    r.onerror=reject;
+    r.readAsDataURL(file);
+  });
+}
+
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  btn.disabled=true;
+  btn.textContent='Отправляем...';
+  statusEl.textContent='';
+  var data={};
+  new FormData(form).forEach(function(v,k){data[k]=v;});
+  data.access_key=ACCESS_KEY;
+  data.subject='Новый документ на расчёт с сайта Smetapro!';
+  data.from_name='Smetapro загрузка';
+  if(!currentFile){data['Файл']='не приложен';}
+
+  var send=function(payload){
+    fetch('https://api.web3forms.com/submit',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    })
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(res.success){
+        form.style.display='none';
+        successEl.classList.add('show');
+      }else{
+        btn.disabled=false;
+        btn.textContent='Отправить на расчёт';
+        statusEl.textContent='Ошибка отправки. Попробуйте ещё раз или напишите на hello@smetapro.ru';
+      }
+    })
+    .catch(function(){
+      btn.disabled=false;
+      btn.textContent='Отправить на расчёт';
+      statusEl.textContent='Ошибка связи. Проверьте интернет и попробуйте ещё раз.';
+    });
+  };
+
+  if(currentFile){
+    toBase64(currentFile).then(function(b64){
+      data.attachment={filename:currentFile.name,filebase64:b64};
+      send(data);
+    }).catch(function(){send(data);});
+  }else{
+    send(data);
+  }
+});
+</script>
+
+</body>
+</html>
