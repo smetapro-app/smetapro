@@ -143,15 +143,24 @@ h2{font-family:'Unbounded',sans-serif;font-weight:600;font-size:clamp(24px,3.4vw
 .plan li{font-size:14.5px;padding:7px 0;border-bottom:1px dashed var(--line);color:#3A4A61}
 .plan li::before{content:"— ";color:var(--orange);font-weight:800}
 
-/* cta */
+/* cta + form */
 .cta{
   background:linear-gradient(135deg,var(--blue),#0F1E33);
   color:#fff;border-radius:16px;padding:56px 40px;text-align:center;
 }
 .cta h2{color:#fff}
 .cta p{color:#C7D2FE;max-width:46ch;margin:0 auto 28px}
-.cta .btn{background:#fff;color:var(--ink)}
-.cta .btn:hover{background:var(--orange);color:#fff}
+.lead-form{max-width:480px;margin:0 auto;text-align:left;display:grid;gap:14px}
+.lead-form label{font-size:13px;font-weight:700;color:#C7D2FE;display:block;margin-bottom:6px}
+.lead-form input,.lead-form textarea,.lead-form select{
+  width:100%;padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);color:#fff;font-family:'Manrope',sans-serif;font-size:15px;
+}
+.lead-form input::placeholder,.lead-form textarea::placeholder{color:rgba(255,255,255,.45)}
+.lead-form input:focus,.lead-form textarea:focus{outline:3px solid var(--orange);outline-offset:1px}
+.lead-form .btn{width:100%;background:var(--orange);font-size:16px;padding:14px}
+.lead-form .btn:hover{background:#c2410c}
+.lead-note{text-align:center;font-size:12px;color:rgba(255,255,255,.55);margin-top:4px}
 
 /* footer */
 footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:#64748B}
@@ -179,7 +188,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:#647
       <li><a href="#features">Возможности</a></li>
       <li><a href="#pricing">Тарифы</a></li>
     </ul>
-    <a class="btn" href="#cta">Попробовать</a>
+    <a class="btn" href="#cta">Оставить заявку</a>
   </div>
 </header>
 
@@ -191,7 +200,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:#647
         <h1>Смета за минуты, а не <em>за неделю</em></h1>
         <p class="lead">Smetapro читает ваши чертежи, ведомости и ТЗ и сам составляет точную строительную смету. Загрузите документы — получите готовый расчёт с расценками.</p>
         <div class="hero-cta">
-          <a class="btn btn-orange" href="#cta">Загрузить документы</a>
+          <a class="btn btn-orange" href="#cta">Оставить заявку</a>
           <a class="btn" href="#how" style="background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Как это работает</a>
         </div>
         <p class="hero-note">Первые 3 сметы — бесплатно, без карты</p>
@@ -295,9 +304,27 @@ footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:#647
   <section id="cta" style="padding-top:0">
     <div class="wrap">
       <div class="cta">
-        <h2>Первая смета — через 5 минут</h2>
-        <p>Загрузите чертежи или ведомости и убедитесь сами. Три сметы бесплатно, без карты и без обязательств.</p>
-        <a class="btn" href="#">Загрузить документы</a>
+        <h2>Оставьте заявку</h2>
+        <p>Расскажите о вашем объекте — мы свяжемся с вами и посчитаем первую смету бесплатно.</p>
+        <form class="lead-form" action="https://formsubmit.co/suckovandrej471@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="Новая заявка с сайта Smetapro!">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://suckovandrej471-hash.github.io/smetapro/?sent=1">
+          <div>
+            <label for="f-name">Ваше имя</label>
+            <input id="f-name" type="text" name="Имя" placeholder="Иван" required>
+          </div>
+          <div>
+            <label for="f-phone">Телефон или Telegram</label>
+            <input id="f-phone" type="text" name="Контакт" placeholder="+7 900 000-00-00 или @username" required>
+          </div>
+          <div>
+            <label for="f-task">Что нужно посчитать?</label>
+            <textarea id="f-task" name="Задача" rows="3" placeholder="Например: смета на кладку и отделку, объект 300 м²"></textarea>
+          </div>
+          <button class="btn" type="submit">Отправить заявку</button>
+          <p class="lead-note">Нажимая кнопку, вы соглашаетесь на обработку данных</p>
+        </form>
       </div>
     </div>
   </section>
@@ -309,6 +336,14 @@ footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:#647
     <span class="mono">Москва · hello@smetapro.ru</span>
   </div>
 </footer>
+
+<script>
+if(new URLSearchParams(location.search).get('sent')==='1'){
+  document.querySelector('.cta h2').textContent='Заявка отправлена! ✓';
+  document.querySelector('.cta p').textContent='Спасибо! Мы свяжемся с вами в ближайшее время.';
+  document.querySelector('.lead-form').style.display='none';
+}
+</script>
 
 </body>
 </html>
